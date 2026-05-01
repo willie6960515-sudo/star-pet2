@@ -139,7 +139,7 @@
         <i class="fas fa-globe-asia text-6xl text-cyan-500 mb-4 animate-pulse"></i>
         <h1 class="text-4xl font-black text-cyan-300 mb-2 tracking-widest drop-shadow-[0_0_10px_rgba(103,232,249,0.5)]">星際幻獸使</h1>
         <p class="text-slate-400 mb-8 text-center text-sm">期末特訓連線版：與全班競爭排行榜榮耀！</p>
-        <button id="btn-google-login" class="btn-press sci-fi-panel rounded-full px-8 py-4 flex items-center gap-3 text-xl font-bold hover:bg-cyan-900/50 transition">
+        <button id="btn-google-login" class="btn-press sci-fi-panel rounded-full px-8 py-4 flex items-center justify-center gap-3 text-xl font-bold hover:bg-cyan-900/50 transition">
             <i class="fab fa-google text-red-500"></i> <span>使用 Google 帳號登入</span>
         </button>
     </main>
@@ -698,8 +698,8 @@
     <!-- ================= 遊戲核心腳本 ================= -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
-        // 📝 修改導入：將 signInWithPopup 替換為 signInWithRedirect
-        import { getAuth, signInWithRedirect, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
+        // 📝 修改導入：將 signInWithPopup 替換為 signInWithRedirect，並加入 getRedirectResult
+        import { getAuth, signInWithRedirect, GoogleAuthProvider, onAuthStateChanged, signOut, getRedirectResult } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
         import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot, updateDoc } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
 
         // Firebase 設置
@@ -714,6 +714,16 @@
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
+
+        // 🌟 新增：處理重新導向回來的結果 (接球動作)
+        getRedirectResult(auth).then((result) => {
+            if (result) {
+                console.log("接球成功！使用者已登入:", result.user.displayName);
+            }
+        }).catch((error) => {
+            console.error("接球失敗 (登入錯誤):", error);
+            showToast("登入授權失敗，請檢查網域設定！", "#ef4444");
+        });
 
         let currentUser = null;
         let inventory = {
@@ -962,9 +972,10 @@
 
         // 📝 修改登入按鈕綁定：改用 signInWithRedirect 並加上 Try-Catch
         window.document.getElementById('btn-google-login').onclick = async () => {
+            console.log("準備發起 Google 登入...");
             const provider = new GoogleAuthProvider();
             try {
-                // ✅ 這是排障處方：改用「重新導向 (Redirect)」的方式登入，完美避開彈出視窗的限制
+                console.log("正在重新導向...");
                 await signInWithRedirect(auth, provider);
             } catch (error) {
                 console.error("登入發生錯誤：", error);
